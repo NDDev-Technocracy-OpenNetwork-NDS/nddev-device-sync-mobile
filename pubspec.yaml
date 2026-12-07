@@ -11,7 +11,7 @@ dependencies:
   nds_ui:
     git:
       url: https://github.com/NDDev-Technocracy-OpenNetwork-NDS/nddev-device-sync-desktop.git
-      ref: 7704a38b2ec09db12a84c868e8e4752dbdfc6e42
+      ref: ec7ac984c9c19f5b08b9902acca7db0a8cf740e3
       path: packages/nds_ui
 dev_dependencies:
   flutter_test:

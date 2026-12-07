@@ -25,16 +25,23 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.0'
+          python-version: '3.15.2'
       - id: design
         shell: bash
         run: |
           python - <<'PY'
           import json,os,re
           from pathlib import Path
-          sha=json.loads(Path('generated/launcher-provenance.json').read_text())['source']['commit']
+          source=json.loads(Path('generated/launcher-provenance.json').read_text())['source']
+          sha=source['commit']
+          renderer=source['renderer']
+          renderer_python=renderer['python']
           assert re.fullmatch('[a-f0-9]{40}',sha)
-          with open(os.environ['GITHUB_OUTPUT'],'a') as output: output.write('sha='+sha+'\n')
+          if renderer.get('platform')!='Linux-x86_64' or not isinstance(renderer_python,str) or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',renderer_python):
+              raise SystemExit('Expected an exact canonical Linux renderer interpreter')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              output.write('sha='+sha+'\n')
+              output.write('renderer_python='+renderer_python+'\n')
           PY
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -42,9 +49,19 @@ jobs:
           ref: ${{ steps.design.outputs.sha }}
           path: vendor/design-system
           persist-credentials: false
+      - name: Select the canonical byte renderer
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ steps.design.outputs.renderer_python }}
       - run: python -m pip install --require-hashes -r vendor/design-system/tools/requirements-icons.txt
       - run: bash vendor/design-system/tools/with-renderer-zlib.sh python vendor/design-system/tools/generate_launchers.py --mobile . --check
       - run: python -S vendor/design-system/tools/generate_launchers.py --mobile . --verify
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.2'
+      - name: Restore the job Python library path
+        shell: bash
+        run: printf 'LD_LIBRARY_PATH=%s/lib\n' "$pythonLocation" >> "$GITHUB_ENV"
       - id: desktop
         run: python scripts/desktop-source.py
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -60,6 +77,6 @@ jobs:
 
   merge-stops:
     if: github.event_name == 'pull_request'
-    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/merge-stops.yml@6bf36eb2f06db5cfee754b34f0fd3a0783f0dcb5 # v0.6.178
+    uses: NDDev-Technocracy-OpenNetwork/nddev-ci/.github/workflows/merge-stops.yml@50635c46b9d4ac654582ce7fcd0d622da47a0040 # v0.6.210
     permissions:
       contents: read
