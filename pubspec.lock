@@ -242,8 +242,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/nds_native"
-      ref: cd17e8c1dc29e0e20de4df374e42508a2cd4b4ec
-      resolved-ref: cd17e8c1dc29e0e20de4df374e42508a2cd4b4ec
+      ref: ec7ac984c9c19f5b08b9902acca7db0a8cf740e3
+      resolved-ref: ec7ac984c9c19f5b08b9902acca7db0a8cf740e3
       url: "https://github.com/NDDev-Technocracy-OpenNetwork-NDS/nddev-device-sync-desktop.git"
     source: git
     version: "0.0.1-alpha.23"
@@ -251,8 +251,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/nds_ui"
-      ref: cd17e8c1dc29e0e20de4df374e42508a2cd4b4ec
-      resolved-ref: cd17e8c1dc29e0e20de4df374e42508a2cd4b4ec
+      ref: ec7ac984c9c19f5b08b9902acca7db0a8cf740e3
+      resolved-ref: ec7ac984c9c19f5b08b9902acca7db0a8cf740e3
       url: "https://github.com/NDDev-Technocracy-OpenNetwork-NDS/nddev-device-sync-desktop.git"
     source: git
     version: "0.0.1-alpha.23"
